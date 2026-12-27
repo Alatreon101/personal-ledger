@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      MONGO_URI: mongodb://db:27017/ledger
+      JWT_SECRET: ${JWT_SECRET:?Run start.sh first}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: mongo:7
+    volumes:
+      - ledger:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+volumes:
+  ledger:

@@ -1,0 +1,24 @@
+import express from 'express';
+import mongoose from 'mongoose';
+import {resolve} from 'node:path';
+import {auth,requireUser,updateProfile} from './auth.js';
+import {ledger} from './ledger.js';
+import {User} from './models.js';
+await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/ledger');
+await User.init();
+const app = express();
+app.use(express.json({limit:'16kb'}));
+app.use('/api/auth',auth);
+app.use('/api',requireUser);
+app.patch('/api/profile',updateProfile);
+app.use('/api',ledger);
+app.use('/api',(req,res)=>res.sendStatus(404));
+app.use(express.static(resolve('dist')));
+app.get('/{*path}',(req,res)=>res.sendFile(resolve('dist/index.html')));
+app.use((err,req,res,next)=>{
+  const invalid = ['ValidationError','CastError'].includes(err.name) || err.status === 400;
+  const status = err.code === 11000 ? 409 : invalid ? 400 : err.status || 500;
+  if (status === 500) console.error(err);
+  res.status(status).json({error: status === 409 ? 'Эта почта уже занята' : invalid ? 'Проверьте значения полей' : 'Ошибка запроса'});
+});
+app.listen(process.env.PORT || 3000,()=>console.log(`Учёт финансов: http://localhost:${process.env.PORT || 3000}`));

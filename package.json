@@ -1,0 +1,20 @@
+{
+  "name": "personal-ledger",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": "24.x"},
+  "scripts": {"build": "vite build frontend --outDir ../dist --emptyOutDir", "start": "node server/app.js"},
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.5.0",
+    "bcryptjs": "^3.0.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.12.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-redux": "^9.2.0",
+    "react-router-dom": "^7.3.0"
+  },
+  "devDependencies": {"vite": "^7.0.0"}
+}
